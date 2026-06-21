@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# Environment
+.env
+
+# Docker volumes / local data
+data/
+volumes/
+
+# IDE
+.vscode/
+.idea/

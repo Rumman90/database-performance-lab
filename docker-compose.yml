@@ -1,0 +1,70 @@
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: performance_lab
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgresql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./postgresql/seed.sql:/docker-entrypoint-initdb.d/seed.sql
+
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql
+      MYSQL_DATABASE: performance_lab
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./mysql/seed.sql:/docker-entrypoint-initdb.d/seed.sql
+    
+  sqlserver:
+    platform: linux/amd64
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: "Str0ngP@ssw0rd2026"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - ./sqlserver/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./sqlserver/seed.sql:/docker-entrypoint-initdb.d/seed.sql
+      - ./docker/sqlserver/entrypoint.sh:/entrypoint.sh
+    entrypoint: /entrypoint.sh
+
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    container_name: oracle
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: oracle
+    ports:
+      - "1521:1521"
+      - "5500:5500"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./oracle/init.sql:/container-entrypoint-initdb.d/01-init.sql
+      - ./oracle/seed.sql:/container-entrypoint-initdb.d/02-seed.sql
+
+volumes:
+  postgres_data:
+  mysql_data:
+  sqlserver_data:
+  oracle_data:

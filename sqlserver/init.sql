@@ -1,0 +1,111 @@
+IF DB_ID('performance_lab') IS NULL
+BEGIN
+CREATE DATABASE performance_lab;
+END
+GO
+
+USE performance_lab;
+GO
+
+CREATE TABLE users (
+id BIGINT IDENTITY(1,1) PRIMARY KEY,
+first_name NVARCHAR(100) NOT NULL,
+last_name NVARCHAR(100) NOT NULL,
+email NVARCHAR(255) NOT NULL UNIQUE,
+phone NVARCHAR(50),
+status NVARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE TABLE wallets (
+id BIGINT IDENTITY(1,1) PRIMARY KEY,
+user_id BIGINT NOT NULL,
+wallet_number NVARCHAR(50) NOT NULL UNIQUE,
+currency NVARCHAR(10) NOT NULL,
+balance DECIMAL(18,2) NOT NULL DEFAULT 0,
+status NVARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+CONSTRAINT fk_wallets_user
+FOREIGN KEY (user_id)
+REFERENCES users(id)
+);
+GO
+
+CREATE TABLE beneficiaries (
+id BIGINT IDENTITY(1,1) PRIMARY KEY,
+wallet_id BIGINT NOT NULL,
+beneficiary_name NVARCHAR(255) NOT NULL,
+account_number NVARCHAR(100) NOT NULL,
+bank_name NVARCHAR(255) NOT NULL,
+created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+CONSTRAINT fk_beneficiaries_wallet
+FOREIGN KEY (wallet_id)
+REFERENCES wallets(id)
+);
+GO
+
+CREATE TABLE merchants (
+id BIGINT IDENTITY(1,1) PRIMARY KEY,
+merchant_code NVARCHAR(50) NOT NULL UNIQUE,
+merchant_name NVARCHAR(255) NOT NULL,
+category NVARCHAR(100),
+status NVARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE TABLE transactions (
+id BIGINT IDENTITY(1,1) PRIMARY KEY,
+wallet_id BIGINT NOT NULL,
+transaction_type NVARCHAR(50) NOT NULL,
+amount DECIMAL(18,2) NOT NULL,
+currency NVARCHAR(10) NOT NULL,
+status NVARCHAR(20) NOT NULL,
+reference_number NVARCHAR(100) NOT NULL,
+created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+CONSTRAINT fk_transactions_wallet
+FOREIGN KEY (wallet_id)
+REFERENCES wallets(id)
+);
+GO
+
+CREATE TABLE ledger_entries (
+id BIGINT IDENTITY(1,1) PRIMARY KEY,
+transaction_id BIGINT NOT NULL,
+entry_type NVARCHAR(20) NOT NULL,
+amount DECIMAL(18,2) NOT NULL,
+created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+CONSTRAINT fk_ledger_entries_transaction
+FOREIGN KEY (transaction_id)
+REFERENCES transactions(id)
+);
+GO
+
+CREATE TABLE payments (
+id BIGINT IDENTITY(1,1) PRIMARY KEY,
+wallet_id BIGINT NOT NULL,
+merchant_id BIGINT NOT NULL,
+amount DECIMAL(18,2) NOT NULL,
+currency NVARCHAR(10) NOT NULL,
+status NVARCHAR(20) NOT NULL,
+reference_number NVARCHAR(100) NOT NULL,
+created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+CONSTRAINT fk_payments_wallet
+FOREIGN KEY (wallet_id)
+REFERENCES wallets(id),
+CONSTRAINT fk_payments_merchant
+FOREIGN KEY (merchant_id)
+REFERENCES merchants(id)
+);
+GO
+
+CREATE TABLE audit_logs (
+id BIGINT IDENTITY(1,1) PRIMARY KEY,
+entity_name NVARCHAR(100) NOT NULL,
+entity_id BIGINT NOT NULL,
+action NVARCHAR(100) NOT NULL,
+performed_by NVARCHAR(255),
+created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
